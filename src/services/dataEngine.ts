@@ -2,10 +2,7 @@ import Papa from 'papaparse';
 import { readSheet } from 'read-excel-file/browser';
 import writeXlsxFile, { type Row as ExcelRow } from 'write-excel-file/browser';
 import { z } from 'zod';
-import { writeBatch, doc, serverTimestamp } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase.ts';
-import { generateId, sanitizeId } from '../lib/format.ts';
-import { recordDataJob } from './wmsService.ts';
+import { apiRequest } from '../lib/api.ts';
 import type { Product, Warehouse } from '../types/domain.ts';
 
 export type ImportModuleKey = 'products' | 'warehouses' | 'opening_stock' | 'orders';
@@ -262,146 +259,16 @@ export async function commitValidatedImport(params: {
   const validRows = params.validatedRows.filter((r) => r.valid);
   const failedRows = params.validatedRows.filter((r) => !r.valid);
 
-  // Process in safe Firestore writeBatch chunks (<= 250 writes per batch)
-  const chunkSize = 100;
-  for (let i = 0; i < validRows.length; i += chunkSize) {
-    const chunk = validRows.slice(i, i + chunkSize);
-    const batch = writeBatch(db);
-
-    for (const row of chunk) {
-      const m = row.mapped;
-      if (params.module === 'products') {
-        const id = sanitizeId(`prod_${String(m.sku)}_${Date.now().toString(36)}_${row.rowIndex}`);
-        batch.set(doc(db, 'tenants', params.tenantId, 'products', id), {
-          tenantId: params.tenantId,
-          sku: String(m.sku).toUpperCase().slice(0, 64),
-          name: String(m.name).slice(0, 160),
-          category: String(m.category).slice(0, 80),
-          unit: String(m.unit).toUpperCase().slice(0, 24),
-          costPrice: Number(m.costPrice),
-          sellingPrice: Number(m.sellingPrice),
-          reorderPoint: Number(m.reorderPoint),
-          ...(m.barcode ? { barcode: String(m.barcode).slice(0, 64) } : {}),
-          ...(m.brand ? { brand: String(m.brand).slice(0, 80) } : {}),
-          trackBatches: false,
-          status: 'active',
-          createdBy: params.uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      } else if (params.module === 'warehouses') {
-        const id = sanitizeId(`wh_${String(m.code)}_${Date.now().toString(36)}_${row.rowIndex}`);
-        batch.set(doc(db, 'tenants', params.tenantId, 'warehouses', id), {
-          tenantId: params.tenantId,
-          code: String(m.code).toUpperCase().slice(0, 32),
-          name: String(m.name).slice(0, 120),
-          type: m.type,
-          branch: String(m.branch || 'Imported Branch').slice(0, 100),
-          city: String(m.city).slice(0, 80),
-          country: String(m.country).slice(0, 64),
-          capacityUnits: Number(m.capacityUnits),
-          zonesCount: 4,
-          binsCount: 100,
-          pickingStrategy: m.pickingStrategy,
-          status: 'active',
-          createdBy: params.uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      } else if (params.module === 'opening_stock') {
-        const prod = m.product as Product;
-        const wh = m.warehouse as Warehouse;
-        const qty = Number(m.quantity);
-        const balId = sanitizeId(`${wh.id}__${prod.id}`);
-        batch.set(doc(db, 'tenants', params.tenantId, 'inventory', balId), {
-          tenantId: params.tenantId,
-          productId: prod.id,
-          sku: prod.sku,
-          productName: prod.name,
-          warehouseId: wh.id,
-          warehouseName: wh.name,
-          binLocation: String(m.binLocation || 'IMP-01').slice(0, 64),
-          onHand: qty,
-          reserved: 0,
-          hold: 0,
-          safetyStock: Number(m.safetyStock || 0),
-          damaged: 0,
-          incoming: 0,
-          inTransit: 0,
-          updatedAt: serverTimestamp(),
-        });
-        batch.set(doc(db, 'tenants', params.tenantId, 'ledger', generateId('led')), {
-          tenantId: params.tenantId,
-          productId: prod.id,
-          sku: prod.sku,
-          warehouseId: wh.id,
-          movementType: 'RECEIPT',
-          quantityDelta: qty,
-          balanceAfter: qty,
-          referenceType: 'BULK_IMPORT',
-          referenceId: params.fileName.slice(0, 128),
-          note: `Bulk opening stock import (${params.fileName})`,
-          actorUid: params.uid,
-          createdAt: serverTimestamp(),
-        });
-      } else if (params.module === 'orders') {
-        const prod = m.product as Product;
-        const qty = Number(m.quantity);
-        const unitPrice = Number(m.unitPrice);
-        const ordId = generateId('ord');
-        batch.set(doc(db, 'tenants', params.tenantId, 'orders', ordId), {
-          tenantId: params.tenantId,
-          orderNumber: `ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
-          externalOrderId: String(m.externalOrderId).slice(0, 128),
-          channelCode: m.channelCode,
-          externalStatus: 'Imported CSV',
-          internalStatus: 'NEW',
-          paymentStatus: m.paymentStatus || 'PAID',
-          fulfilmentMode: 'OWN',
-          customerName: String(m.customerName).slice(0, 120),
-          destinationCity: String(m.destinationCity).slice(0, 80),
-          totalAmount: Number((qty * unitPrice).toFixed(2)),
-          itemsCount: 1,
-          dispatchedUnits: 0,
-          totalUnits: qty,
-          lineItems: [
-            {
-              productId: prod.id,
-              sku: prod.sku,
-              productName: prod.name,
-              quantity: qty,
-              dispatchedQty: 0,
-              unitPrice,
-            },
-          ],
-          createdBy: params.uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
-    }
-
-    try {
-      await batch.commit();
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `tenants/${params.tenantId}/${params.module}`);
-    }
-  }
-
-  const status =
-    validRows.length === 0 ? 'FAILED' : failedRows.length > 0 ? 'PARTIAL' : 'COMPLETED';
-
-  await recordDataJob({
-    tenantId: params.tenantId,
-    uid: params.uid,
-    direction: 'IMPORT',
-    module: params.module,
-    format: params.format,
-    fileName: params.fileName,
-    status,
-    totalRows: params.validatedRows.length,
-    validRows: validRows.length,
-    failedRows: failedRows.length,
+  await apiRequest<{ ok: boolean }>(`/api/tenants/${encodeURIComponent(params.tenantId)}/import`, {
+    method: 'POST',
+    body: JSON.stringify({
+      module: params.module,
+      format: params.format,
+      fileName: params.fileName,
+      totalRows: params.validatedRows.length,
+      validRows: validRows.map((r) => ({ rowIndex: r.rowIndex, mapped: r.mapped })),
+      failedCount: failedRows.length,
+    }),
   });
 
   return { validCount: validRows.length, failedCount: failedRows.length, failedRows };

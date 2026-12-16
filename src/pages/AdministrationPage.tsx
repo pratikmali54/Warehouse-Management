@@ -44,7 +44,7 @@ export function AdministrationPage({
   onRefresh: () => Promise<void>;
   onNotify: (variant: 'success' | 'danger' | 'info' | 'warning', title: string, message: string) => void;
 }) {
-  const isSuperAdmin = email === 'malipratik533@gmail.com';
+  const isSuperAdmin = email === 'malipratik533@gmail.com' || email === 'superadmin@meridianwms.io';
   const [tab, setTab] = React.useState<'team' | 'plans' | 'audit' | 'superadmin'>('team');
   const [allTenants, setAllTenants] = React.useState<Tenant[]>([]);
   const [busy, setBusy] = React.useState(false);
@@ -74,7 +74,7 @@ export function AdministrationPage({
             <div>
               <h3 className="font-display text-sm font-semibold">Workspace Members & RBAC Roles</h3>
               <p className="text-xs text-[#737784]">
-                Enforced server-side via Firestore security rules ({members.length} / {tenant.maxUsers} seats)
+                Enforced server-side via MySQL RBAC &amp; session rules ({members.length} / {tenant.maxUsers} seats)
               </p>
             </div>
             <ShieldCheck className="w-4 h-4 text-[#303F85]" />

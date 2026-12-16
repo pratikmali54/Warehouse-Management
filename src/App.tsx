@@ -1,7 +1,12 @@
 import React from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
 import { Building2, LogIn, Layers, ShieldCheck, Boxes } from 'lucide-react';
-import { auth, logOut, signInWithGoogle } from './lib/firebase.ts';
+import {
+  getCurrentUser,
+  loginWithPassword,
+  logOut,
+  registerWithPassword,
+  type AppUser,
+} from './lib/api.ts';
 import { generateId } from './lib/format.ts';
 import {
   AppleButton,
@@ -9,6 +14,7 @@ import {
   AppleModal,
   AppleSelect,
   ErrorBoundary,
+  SegmentedControl,
   SquircleCard,
   ToastBannerHost,
 } from './components/ui/AppleKit.tsx';
@@ -30,7 +36,6 @@ import {
   fetchTenantBundle,
   listUserWorkspaces,
   seedSampleOperationsData,
-  syncUserProfile,
 } from './services/wmsService.ts';
 import {
   computeAvailableStock,
@@ -55,8 +60,13 @@ import {
 
 function WorkspaceApp() {
   const [authReady, setAuthReady] = React.useState(false);
-  const [user, setUser] = React.useState<User | null>(null);
+  const [user, setUser] = React.useState<AppUser | null>(null);
   const [signingIn, setSigningIn] = React.useState(false);
+  const [authMode, setAuthMode] = React.useState<'login' | 'register'>('login');
+  const [authEmail, setAuthEmail] = React.useState('');
+  const [authPassword, setAuthPassword] = React.useState('');
+  const [authDisplayName, setAuthDisplayName] = React.useState('');
+  const [authError, setAuthError] = React.useState('');
 
   const [darkMode, setDarkMode] = React.useState<boolean>(() => {
     try {
@@ -138,8 +148,8 @@ function WorkspaceApp() {
     setAuditLogs(bundle.auditLogs);
   }, []);
 
-  React.useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (u) => {
+  const hydrateUserSession = React.useCallback(
+    async (u: AppUser | null) => {
       setUser(u);
       setAuthReady(true);
       if (!u) {
@@ -150,12 +160,6 @@ function WorkspaceApp() {
       }
       setLoadingWorkspaces(true);
       try {
-        await syncUserProfile(
-          u.uid,
-          u.email || '',
-          u.displayName || u.email?.split('@')[0] || 'User',
-          u.photoURL || undefined,
-        );
         const list = await listUserWorkspaces(u.uid);
         setWorkspaces(list);
         if (list.length > 0) {
@@ -168,18 +172,57 @@ function WorkspaceApp() {
       } finally {
         setLoadingWorkspaces(false);
       }
-    });
-    return unsub;
-  }, [loadTenantData, notify]);
+    },
+    [loadTenantData, notify],
+  );
 
-  async function handleGoogleLogin() {
+  React.useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const current = await getCurrentUser();
+        if (active) await hydrateUserSession(current);
+      } catch (err) {
+        if (active) {
+          setAuthReady(true);
+          notify('danger', 'Session Error', err instanceof Error ? err.message : 'Unable to verify session');
+        }
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [hydrateUserSession, notify]);
+
+  async function handleAuthSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError('');
     setSigningIn(true);
     try {
-      await signInWithGoogle();
+      const authedUser =
+        authMode === 'register'
+          ? await registerWithPassword(authEmail, authPassword, authDisplayName)
+          : await loginWithPassword(authEmail, authPassword);
+      setAuthPassword('');
+      await hydrateUserSession(authedUser);
     } catch (err) {
-      notify('danger', 'Sign-In Cancelled', err instanceof Error ? err.message : 'Unable to sign in');
+      const msg = err instanceof Error ? err.message : 'Unable to sign in';
+      setAuthError(msg);
+      notify(
+        'danger',
+        authMode === 'register' ? 'Registration Failed' : 'Sign-In Failed',
+        msg,
+      );
     } finally {
       setSigningIn(false);
+    }
+  }
+
+  async function handleSignOut() {
+    try {
+      await logOut();
+    } finally {
+      await hydrateUserSession(null);
     }
   }
 
@@ -290,18 +333,107 @@ function WorkspaceApp() {
           </SquircleCard>
 
           <SquircleCard className="flex flex-col justify-center p-8">
-            <h2 className="font-display text-lg font-semibold text-[#171923] dark:text-[#F1F3F9]">
-              Sign in to your workspace
-            </h2>
-            <p className="mt-1.5 text-xs text-[#737784] dark:text-[#949BAE]">
-              Authenticate with Google to access or provision an isolated multi-tenant operations workspace.
-            </p>
-            <div className="mt-6">
-              <AppleButton className="w-full" onClick={() => void handleGoogleLogin()} disabled={signingIn}>
-                <LogIn className="w-4 h-4" />
-                {signingIn ? 'Authenticating...' : 'Continue with Google'}
-              </AppleButton>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-lg font-semibold text-[#171923] dark:text-[#F1F3F9]">
+                {authMode === 'login' ? 'Sign in to your workspace' : 'Create operator account'}
+              </h2>
             </div>
+            <p className="mt-1.5 text-xs text-[#737784] dark:text-[#949BAE]">
+              {authMode === 'login'
+                ? 'Authenticate with your SQL-backed account to access your multi-tenant operations workspace.'
+                : 'Register an account to provision an isolated multi-tenant operations workspace.'}
+            </p>
+            <div className="mt-5">
+              <SegmentedControl
+                value={authMode}
+                onChange={(m) => {
+                  setAuthMode(m);
+                  setAuthError('');
+                }}
+                options={[
+                  { value: 'login', label: 'Sign In' },
+                  { value: 'register', label: 'Create Account' },
+                ]}
+              />
+            </div>
+            <form onSubmit={handleAuthSubmit} className="mt-5 space-y-3.5">
+              {authMode === 'register' && (
+                <AppleInput
+                  label="Full Name"
+                  required
+                  value={authDisplayName}
+                  onChange={(e) => setAuthDisplayName(e.target.value)}
+                  placeholder="Aarav Mehta"
+                />
+              )}
+              <AppleInput
+                label="Email Address"
+                type="email"
+                required
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+                placeholder="operator@company.com"
+              />
+              <AppleInput
+                label="Password"
+                type="password"
+                required
+                minLength={6}
+                value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+                placeholder="Minimum 6 characters"
+              />
+              {authError && (
+                <div className="text-xs text-[#B4232A] dark:text-[#F28B90] bg-[#DC5B61]/10 border border-[#DC5B61]/25 squircle-sm px-3 py-2">
+                  {authError}
+                </div>
+              )}
+              <div className="pt-1">
+                <AppleButton type="submit" className="w-full" disabled={signingIn}>
+                  <LogIn className="w-4 h-4" />
+                  {signingIn
+                    ? authMode === 'register'
+                      ? 'Creating Account...'
+                      : 'Signing In...'
+                    : authMode === 'register'
+                      ? 'Create Account & Continue'
+                      : 'Sign In'}
+                </AppleButton>
+              </div>
+            </form>
+            {authMode === 'login' && (
+              <div className="mt-5 pt-4 border-t border-[#E8EAF0] dark:border-[#232838] space-y-2">
+                <div className="text-[11px] font-medium text-[#737784] dark:text-[#949BAE]">
+                  Demo Accounts (click to fill)
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthEmail('superadmin@meridianwms.io');
+                      setAuthPassword('Admin@1234');
+                      setAuthError('');
+                    }}
+                    className="text-left p-2.5 bg-[#F9FAFC] dark:bg-[#191D2B] hover:bg-[#F0F2F8] dark:hover:bg-[#202638] border border-[#E8EAF0] dark:border-[#2A3042] squircle-sm transition-colors"
+                  >
+                    <div className="text-[11px] font-semibold text-[#171923] dark:text-[#F1F3F9]">Super Admin</div>
+                    <div className="text-[11px] text-[#737784] truncate">superadmin@meridianwms.io</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthEmail('operator@meridianwms.io');
+                      setAuthPassword('Operator@1234');
+                      setAuthError('');
+                    }}
+                    className="text-left p-2.5 bg-[#F9FAFC] dark:bg-[#191D2B] hover:bg-[#F0F2F8] dark:hover:bg-[#202638] border border-[#E8EAF0] dark:border-[#2A3042] squircle-sm transition-colors"
+                  >
+                    <div className="text-[11px] font-semibold text-[#171923] dark:text-[#F1F3F9]">Ops Manager</div>
+                    <div className="text-[11px] text-[#737784] truncate">operator@meridianwms.io</div>
+                  </button>
+                </div>
+              </div>
+            )}
           </SquircleCard>
         </div>
         <ToastBannerHost toasts={toasts} onDismiss={(id) => setToasts((p) => p.filter((t) => t.id !== id))} />
@@ -321,7 +453,7 @@ function WorkspaceApp() {
                 Create Organization Workspace
               </h2>
             </div>
-            <AppleButton variant="ghost" size="sm" onClick={() => void logOut()}>
+            <AppleButton variant="ghost" size="sm" onClick={() => void handleSignOut()}>
               Sign out
             </AppleButton>
           </div>
@@ -388,7 +520,7 @@ function WorkspaceApp() {
         userEmail={user.email || ''}
         userName={user.displayName || user.email || 'Operator'}
         alertCount={lowStockAlertsCount}
-        onSignOut={() => void logOut()}
+        onSignOut={() => void handleSignOut()}
       >
         {activeSection === 'overview' && (
           <DashboardOverview

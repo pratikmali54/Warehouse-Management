@@ -189,11 +189,10 @@ export function AppShell({
                       onSelectSection(item.key);
                       setMobileNavOpen(false);
                     }}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium squircle-sm transition-colors whitespace-nowrap ${
-                      active
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium squircle-sm transition-colors whitespace-nowrap ${active
                         ? 'bg-[#303F85] text-white dark:bg-[#4E61C2]'
                         : 'text-[#4B505E] dark:text-[#B4BAC9] hover:bg-[#F5F6F8] dark:hover:bg-[#191D2B] hover:text-[#171923] dark:hover:text-[#F1F3F9]'
-                    }`}
+                      }`}
                   >
                     <span className="shrink-0">{item.icon}</span>
                     <span className="truncate">{item.label}</span>
@@ -328,3 +327,4 @@ export function AppShell({
     </div>
   );
 }
+

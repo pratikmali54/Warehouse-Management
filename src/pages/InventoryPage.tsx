@@ -268,7 +268,7 @@ export function InventoryPage({
         <span className="font-medium text-[#171923] dark:text-[#E2E6F0]">Inventory Engine Law:</span>
         <span className="font-mono-tabular">Available = On Hand - Reserved - Hold - Safety Stock</span>
         <span aria-hidden="true">·</span>
-        <span>Every physical delta writes an append-only ledger entry inside a Firestore transaction.</span>
+        <span>Every physical delta writes an append-only ledger entry inside a MySQL ACID transaction.</span>
       </div>
 
       <SquircleCard>
