@@ -1,0 +1,114 @@
+// Meridian WMS Multi-Tenant Database Relationship Model (DBML)
+// Implemented in Cloud Firestore using tenant-scoped subcollections (/tenants/{tenantId}/...)
+
+Table users {
+  uid varchar [pk]
+  email varchar [not null]
+  display_name varchar [not null]
+  active_tenant_id varchar
+  created_at timestamp
+}
+
+Table tenants {
+  id varchar [pk]
+  name varchar [not null]
+  slug varchar [unique, not null]
+  owner_uid varchar [ref: > users.uid]
+  plan_id varchar [not null] // starter | growth | enterprise
+  status varchar [not null] // active | trial | suspended
+  max_users int
+  max_warehouses int
+  max_channels int
+  max_monthly_orders int
+  created_at timestamp
+}
+
+Table tenant_members {
+  id varchar [pk]
+  tenant_id varchar [ref: > tenants.id]
+  uid varchar [ref: > users.uid]
+  role varchar [not null] // owner | admin | manager | operator | viewer
+  status varchar [not null]
+}
+
+Table warehouses {
+  id varchar [pk]
+  tenant_id varchar [ref: > tenants.id]
+  code varchar [not null]
+  name varchar [not null]
+  type varchar [not null] // own | 3pl | marketplace
+  picking_strategy varchar [not null]
+  capacity_units int
+}
+
+Table products {
+  id varchar [pk]
+  tenant_id varchar [ref: > tenants.id]
+  sku varchar [not null]
+  barcode varchar
+  name varchar [not null]
+  cost_price decimal(12,2)
+  selling_price decimal(12,2)
+  reorder_point int
+}
+
+Table inventory_balances {
+  id varchar [pk]
+  tenant_id varchar [ref: > tenants.id]
+  product_id varchar [ref: > products.id]
+  warehouse_id varchar [ref: > warehouses.id]
+  on_hand int [not null]
+  reserved int [not null]
+  hold int [not null]
+  safety_stock int [not null]
+  damaged int [not null]
+  incoming int [not null]
+  in_transit int [not null]
+}
+
+Table inventory_ledger {
+  id varchar [pk]
+  tenant_id varchar [ref: > tenants.id]
+  product_id varchar [ref: > products.id]
+  warehouse_id varchar [ref: > warehouses.id]
+  movement_type varchar [not null]
+  quantity_delta int [not null]
+  balance_after int [not null]
+  reference_type varchar [not null]
+  reference_id varchar [not null]
+  actor_uid varchar [ref: > users.uid]
+  created_at timestamp
+}
+
+Table sales_orders {
+  id varchar [pk]
+  tenant_id varchar [ref: > tenants.id]
+  order_number varchar [not null]
+  external_order_id varchar [not null]
+  channel_code varchar [not null]
+  internal_status varchar [not null]
+  warehouse_id varchar [ref: > warehouses.id]
+  total_amount decimal(12,2)
+  dispatched_units int
+  total_units int
+}
+
+Table purchase_orders {
+  id varchar [pk]
+  tenant_id varchar [ref: > tenants.id]
+  po_number varchar [not null]
+  warehouse_id varchar [ref: > warehouses.id]
+  status varchar [not null]
+  ordered_units int
+  received_units int
+}
+
+Table shipments {
+  id varchar [pk]
+  tenant_id varchar [ref: > tenants.id]
+  order_id varchar [ref: > sales_orders.id]
+  warehouse_id varchar [ref: > warehouses.id]
+  courier varchar [not null]
+  tracking_number varchar [not null]
+  status varchar [not null]
+}

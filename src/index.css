@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --canvas-bg: #F5F6F8;
+    --surface-card: #FFFFFF;
+    --surface-subtle: #F9FAFC;
+    --text-primary: #171923;
+    --text-secondary: #737784;
+    --border-hairline: #E8EAF0;
+    --accent-primary: #303F85;
+    --accent-secondary: #6475B9;
+    --scrollbar-thumb: rgba(115, 119, 132, 0.28);
+    --scrollbar-thumb-hover: rgba(115, 119, 132, 0.48);
+  }
+
+  .dark {
+    --canvas-bg: #0B0D14;
+    --surface-card: #131620;
+    --surface-subtle: #191D2B;
+    --text-primary: #F1F3F9;
+    --text-secondary: #949BAE;
+    --border-hairline: #232838;
+    --accent-primary: #5D70C9;
+    --accent-secondary: #7E8FE0;
+    --scrollbar-thumb: rgba(148, 155, 174, 0.25);
+    --scrollbar-thumb-hover: rgba(148, 155, 174, 0.45);
+  }
+
+  html {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--canvas-bg);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Continuous squircle geometry */
+.squircle-lg {
+  border-radius: 20px;
+}
+
+.squircle-md {
+  border-radius: 14px;
+}
+
+.squircle-sm {
+  border-radius: 10px;
+}
+
+/* Theme-matching overlay scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

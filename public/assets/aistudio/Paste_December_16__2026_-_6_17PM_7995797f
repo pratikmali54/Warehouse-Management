@@ -1,0 +1,2015 @@
+I've combined everything into **one master Antigravity prompt** covering the complete WMS + OMS SaaS platform, including frontend design, backend, database, marketplace integrations, multiple warehouses, hybrid fulfilment, and import/export functionality.
+
+This is the consolidated development specification. You can copy it directly into Antigravity along with your Apple Design Resources screenshot.
+
+(Complete master prompt) (SaaS + WMS + OMS)
+
+\# MASTER DEVELOPMENT PROMPT\
+\# MULTI-TENANT WMS + OMS + INVENTORY MANAGEMENT SAAS PLATFORM\
+\
+\## PROJECT OBJECTIVE\
+\
+Act as a Senior Software Architect, SaaS Product Designer, Full-Stack Developer, Database Architect and Integration Engineer.\
+\
+Design and develop a complete, scalable, production-ready, multi-tenant SaaS platform combining:\
+\
+1\. Warehouse Management System (WMS)\
+2\. Order Management System (OMS)\
+3\. Inventory Management System (IMS)\
+4\. Multi-Channel Sales Management\
+5\. Procurement Management\
+6\. Shipping & Logistics Management\
+7\. Third-Party Logistics (3PL)\
+8\. Import & Export Management\
+9\. Business Analytics & Reporting\
+10\. SaaS Subscription & Tenant Management\
+\
+The platform must allow multiple businesses to register, manage their products, operate multiple warehouses, connect multiple sales channels, synchronize orders and inventory, and manage their complete fulfilment operations from one centralized system.\
+\
+This must be a real working application, not a static dashboard or UI prototype.\
+\
+IMPORTANT: Inspect the existing project before making any changes. Reuse existing working functionality, preserve the existing backend and avoid unnecessary rewrites.\
+\
+\---\
+\
+\# PART 1: PRODUCT ARCHITECTURE\
+\
+\## 1. Business Model\
+\
+Build a Multi-Tenant SaaS platform.\
+\
+Each business must have an independent workspace with its own:\
+\
+\- Company information\
+\- Users\
+\- Roles and permissions\
+\- Products\
+\- Suppliers\
+\- Customers\
+\- Warehouses\
+\- Inventory\
+\- Orders\
+\- Sales channels\
+\- Integrations\
+\- Transactions\
+\- Reports\
+\- Subscription\
+\- Configuration\
+\
+A tenant must never access another tenant's information.\
+\
+Support:\
+\
+\- Multiple organizations per tenant\
+\- Multiple branches\
+\- Multiple warehouses\
+\- Multiple warehouse locations\
+\- Multiple users\
+\- Multiple sales channels\
+\- Multiple fulfilment providers\
+\
+Use tenant-aware database architecture with PostgreSQL Row-Level Security and application-level authorization.\
+\
+\## 2. Sales Channels\
+\
+Build a connector-based architecture supporting:\
+\
+1\. Amazon\
+2\. Flipkart\
+3\. Shopify\
+4\. WooCommerce\
+5\. Meesho\
+6\. eBay\
+7\. Custom Website / REST API\
+\
+Each tenant must be able to connect its own marketplace accounts.\
+\
+Each integration must have:\
+\
+\- Connect account\
+\- Disconnect account\
+\- Authentication management\
+\- Account configuration\
+\- Product synchronization\
+\- SKU mapping\
+\- Order synchronization\
+\- Inventory synchronization\
+\- Fulfilment synchronization\
+\- Return synchronization where supported\
+\- Webhook management\
+\- Sync history\
+\- Error logs\
+\- Retry failed operations\
+\
+Important:\
+\- Use official APIs and authorized partner integrations.\
+\- Verify API access and capabilities before implementing.\
+\- Do not use unofficial marketplace automation.\
+\- Treat Meesho API access as conditional on approved integration access.\
+\- Provide CSV import/export fallback where direct integration is unavailable.\
+\
+\## 3. Fulfilment Models\
+\
+Support two fulfilment models.\
+\
+A. Own Warehouse Fulfilment\
+\
+\- Receiving\
+\- Putaway\
+\- Storage\
+\- Picking\
+\- Packing\
+\- Shipping\
+\- Dispatch\
+\- Tracking\
+\
+B. Third-Party Fulfilment\
+\
+\- 3PL partner management\
+\- External warehouse mapping\
+\- Inventory allocation\
+\- Fulfilment requests\
+\- Partner acknowledgement\
+\- Dispatch confirmation\
+\- Tracking synchronization\
+\- Stock reconciliation\
+\
+Support marketplace-managed fulfilment models separately, including applicable Amazon fulfilment methods.\
+\
+Do not mix inventory ownership, warehouse stock and fulfilment responsibility.\
+\
+\---\
+\
+\# PART 2: TECHNOLOGY STACK\
+\
+Use the following technology stack consistently.\
+\
+\## Frontend\
+\
+\- Next.js\
+\- React\
+\- TypeScript\
+\- Tailwind CSS v4\
+\- shadcn/ui\
+\- Lucide React Icons\
+\
+\## Forms and Validation\
+\
+\- React Hook Form\
+\- Zod\
+\
+\## State Management\
+\
+\- TanStack Query for API state\
+\- Zustand for client-side state\
+\
+\## Tables\
+\
+\- TanStack Table\
+\
+\## Charts\
+\
+\- Recharts\
+\
+\## Backend\
+\
+\- Node.js\
+\- Express.js\
+\- TypeScript\
+\- REST API architecture\
+\
+\## Database\
+\
+\- PostgreSQL\
+\- Prisma ORM\
+\
+Use database transactions, indexes, constraints and tenant-aware queries.\
+\
+\## Cache and Background Processing\
+\
+\- Redis\
+\- BullMQ\
+\
+\## Real-Time Communication\
+\
+\- Socket.IO\
+\
+\## File Storage\
+\
+\- AWS S3 or compatible object storage\
+\
+\## Testing\
+\
+\- Vitest\
+\- Supertest\
+\- Playwright\
+\
+\## Logging and Monitoring\
+\
+\- Pino\
+\- Sentry\
+\- CloudWatch or equivalent monitoring\
+\
+\## Deployment\
+\
+\- Docker\
+\- AWS\
+\- GitHub Actions\
+\
+Avoid introducing unnecessary technologies.\
+\
+Start with a modular monolith architecture. Maintain clear module boundaries so high-volume components can later be separated into independent services.\
+\
+Do not introduce Kubernetes, Kafka or microservices in the initial version without a demonstrated requirement.\
+\
+\---\
+\
+\# PART 3: APPLE-INSPIRED DESIGN SYSTEM\
+\
+Use the attached screenshot:\
+\
+"Apple Design Resources UI Kit"\
+\
+as the primary visual design reference.\
+\
+The complete application must follow the same premium design philosophy.\
+\
+Do not copy the Apple security interface or its specific content. Adapt its visual language to enterprise warehouse and order management.\
+\
+\## Design characteristics\
+\
+\- Clean white backgrounds\
+\- Light grey application surfaces\
+\- Premium minimalist appearance\
+\- Rounded continuous-corner cards\
+\- Subtle borders\
+\- Minimal shadows\
+\- Refined typography\
+\- Consistent spacing\
+\- Elegant buttons\
+\- Compact data tables\
+\- Premium form controls\
+\- Restrained animations\
+\- Professional data visualizations\
+\- Consistent icons\
+\- Clean modal and popover interfaces\
+\
+Avoid:\
+\
+\- Generic Bootstrap dashboards\
+\- Excessive gradients\
+\- Neon colors\
+\- Heavy shadows\
+\- Excessive card nesting\
+\- Unnecessary animation\
+\- Inconsistent border radiuses\
+\- Oversized navigation\
+\- Random color combinations\
+\
+\## Color Palette\
+\
+Light Theme:\
+\
+\- Background: #F5F6F8\
+\- Card: #FFFFFF\
+\- Primary Text: #171923\
+\- Secondary Text: #737784\
+\- Primary Accent: #303F85\
+\- Secondary Accent: #6475B9\
+\- Border: #E8EAF0\
+\- Success: #22A06B\
+\- Warning: #E6A23C\
+\- Danger: #DC5B61\
+\- Information: #5085D8\
+\
+Create a properly designed dark theme with corresponding surface, border, text and semantic colors.\
+\
+Do not simply invert the light theme.\
+\
+\## Typography\
+\
+Use Geist Sans or Inter.\
+\
+Use:\
+\- Consistent font weights\
+\- Clear typography hierarchy\
+\- Tabular numbers\
+\- Compact enterprise layouts\
+\- Readable labels\
+\- Consistent line heights\
+\
+\## Reusable UI Components\
+\
+Create centralized reusable components:\
+\
+\- Buttons\
+\- Icon buttons\
+\- Inputs\
+\- Search fields\
+\- Select dropdowns\
+\- Multi-select dropdowns\
+\- Date pickers\
+\- Date range pickers\
+\- Tables\
+\- Pagination\
+\- Status badges\
+\- Dropdown menus\
+\- Popovers\
+\- Modals\
+\- Confirmation dialogs\
+\- Tabs\
+\- Switches\
+\- Checkboxes\
+\- Radio groups\
+\- Breadcrumbs\
+\- Tooltips\
+\- Toast notifications\
+\- Skeleton loaders\
+\- Empty states\
+\- Error states\
+\- KPI cards\
+\- Chart containers\
+\- File uploaders\
+\- Import previews\
+\- Progress indicators\
+\
+Maintain a consistent design language throughout all modules.\
+\
+\---\
+\
+\# PART 4: APPLICATION LAYOUT\
+\
+Create a premium SaaS application layout.\
+\
+\## Sidebar Navigation\
+\
+DASHBOARD\
+\- Overview\
+\
+INVENTORY\
+\- Inventory Overview\
+\- Products\
+\- Categories\
+\- Brands\
+\- Product Variants\
+\- Stock Ledger\
+\- Stock Adjustments\
+\- Stock Transfers\
+\- Stock Counts\
+\- Batch & Expiry\
+\
+WAREHOUSE\
+\- Warehouses\
+\- Zones\
+\- Racks & Shelves\
+\- Bin Locations\
+\- Receiving\
+\- Putaway\
+\- Picking\
+\- Packing\
+\- Dispatch\
+\
+ORDERS\
+\- All Orders\
+\- Channel Orders\
+\- Order Allocation\
+\- Pending Orders\
+\- Processing Orders\
+\- Completed Orders\
+\- Cancelled Orders\
+\
+PROCUREMENT\
+\- Suppliers\
+\- Purchase Requisitions\
+\- Purchase Orders\
+\- Goods Receipt Notes\
+\- Supplier Returns\
+\
+FULFILMENT & LOGISTICS\
+\- Shipments\
+\- Courier Management\
+\- Third-Party Logistics\
+\- Tracking\
+\- Delivery Exceptions\
+\- RTO Management\
+\
+SALES CHANNELS\
+\- Connected Channels\
+\- Amazon\
+\- Flipkart\
+\- Shopify\
+\- WooCommerce\
+\- eBay\
+\- Meesho\
+\- Custom API\
+\- Channel SKU Mapping\
+\- Integration Logs\
+\
+RETURNS & FINANCE\
+\- Customer Returns\
+\- Refunds\
+\- Marketplace Settlements\
+\- Expenses\
+\
+DATA MANAGEMENT\
+\- Import Data\
+\- Export Data\
+\- Import History\
+\- Export History\
+\- Templates\
+\- Failed Imports\
+\
+ANALYTICS\
+\- Sales Analytics\
+\- Inventory Reports\
+\- Warehouse Performance\
+\- Channel Performance\
+\- Profitability Reports\
+\
+ADMINISTRATION\
+\- Users\
+\- Roles & Permissions\
+\- Organization Settings\
+\- Subscription & Billing\
+\- API Management\
+\- Notifications\
+\- Audit Logs\
+\
+\## Top Navigation\
+\
+Include:\
+\
+\- Workspace switcher\
+\- Breadcrumbs\
+\- Global search\
+\- Warehouse selector\
+\- Notifications\
+\- Help and support\
+\- Theme switcher\
+\- User profile\
+\
+Provide:\
+\- All Warehouses\
+\- Individual warehouse selection\
+\
+Warehouse records must come from the database.\
+\
+Implement responsive navigation and a collapsible sidebar.\
+\
+\---\
+\
+\# PART 5: SAAS ADMINISTRATION\
+\
+Implement complete SaaS administration.\
+\
+Features:\
+\
+\- Tenant registration\
+\- Login\
+\- Forgot password\
+\- Email verification\
+\- Workspace creation\
+\- Organization management\
+\- Tenant settings\
+\- User invitations\
+\- Role management\
+\- Permission management\
+\- Subscription plans\
+\- Free trials\
+\- Paid subscriptions\
+\- Billing history\
+\- Subscription renewal\
+\- Feature restrictions\
+\- Usage limits\
+\- API usage tracking\
+\- Storage usage tracking\
+\- Tenant suspension\
+\- Tenant reactivation\
+\
+Create a separate SaaS Super Admin interface.\
+\
+Super Admin must be able to manage tenants, subscriptions, platform configuration and system health without accessing tenant business data unnecessarily.\
+\
+Implement feature-based subscription restrictions.\
+\
+Example plan limits:\
+\
+\- Number of users\
+\- Number of warehouses\
+\- Number of connected channels\
+\- Monthly order volume\
+\- Storage capacity\
+\- API usage\
+\- Import/export limits\
+\
+Make these limits configurable rather than hardcoded.\
+\
+\---\
+\
+\# PART 6: PRODUCT MANAGEMENT\
+\
+Implement complete product catalog management.\
+\
+Features:\
+\
+\- Product creation\
+\- Product editing\
+\- Product deletion/archiving\
+\- Product listing\
+\- Categories\
+\- Subcategories\
+\- Brands\
+\- Product variants\
+\- SKU management\
+\- Barcode management\
+\- QR codes\
+\- Units of measurement\
+\- Product images\
+\- Product descriptions\
+\- Product specifications\
+\- HSN codes\
+\- GST rates\
+\- Product bundles\
+\- Composite products\
+\- Serial number tracking\
+\- Batch tracking\
+\- Expiry tracking\
+\- Channel-specific SKU mapping\
+\
+Product fields:\
+\
+\- Product name\
+\- SKU\
+\- Barcode\
+\- Category\
+\- Brand\
+\- Description\
+\- Unit\
+\- HSN\
+\- GST\
+\- Purchase price\
+\- Selling price\
+\- Weight\
+\- Dimensions\
+\- Images\
+\- Status\
+\
+Support one product being stored across multiple warehouses.\
+\
+\---\
+\
+\# PART 7: WAREHOUSE MANAGEMENT\
+\
+Implement:\
+\
+\- Multiple warehouses\
+\- Warehouse creation\
+\- Warehouse editing\
+\- Branch assignment\
+\- Warehouse addresses\
+\- Warehouse capacity\
+\- Warehouse managers\
+\- Warehouse staff\
+\- Zones\
+\- Racks\
+\- Shelves\
+\- Bins\
+\- Receiving areas\
+\- Dispatch areas\
+\- Storage locations\
+\- Putaway rules\
+\- Picking strategies\
+\- Location mapping\
+\- Warehouse transfers\
+\
+Provide a warehouse layout visualization where practical.\
+\
+Allow warehouse-specific user permissions.\
+\
+\---\
+\
+\# PART 8: INVENTORY MANAGEMENT\
+\
+Build a centralized inventory engine.\
+\
+Track:\
+\
+\- Physical stock\
+\- Available stock\
+\- Reserved stock\
+\- Damaged stock\
+\- Quality hold\
+\- Incoming stock\
+\- In-transit stock\
+\- 3PL stock\
+\
+Use the following principle:\
+\
+Available Stock = On Hand - Reserved - Hold - Safety Stock\
+\
+Keep incoming and in-transit quantities separate until received.\
+\
+Implement:\
+\
+\- Inventory overview\
+\- Stock ledger\
+\- Stock reservations\
+\- Stock adjustments\
+\- Stock transfers\
+\- Stock counting\
+\- Physical verification\
+\- Reconciliation\
+\- Minimum stock\
+\- Maximum stock\
+\- Reorder alerts\
+\- Batch tracking\
+\- Expiry alerts\
+\- Warehouse-wise stock\
+\- Product-wise stock\
+\
+CRITICAL INVENTORY RULES:\
+\
+1\. Every physical stock change must create a ledger entry.\
+2\. Reservations must not be treated as physical stock deductions.\
+3\. Prevent overselling using atomic stock reservations.\
+4\. Use database transactions for concurrent operations.\
+5\. Never overwrite stock balances without a controlled transaction.\
+6\. Keep inventory history auditable.\
+7\. Support idempotent stock operations.\
+8\. Do not deduct the same stock twice during dispatch.\
+\
+Implement a central inventory service used by every marketplace connector.\
+\
+\---\
+\
+\# PART 9: PROCUREMENT MANAGEMENT\
+\
+Implement:\
+\
+\- Supplier management\
+\- Supplier contacts\
+\- Supplier quotations\
+\- Purchase requisitions\
+\- Purchase orders\
+\- Purchase order items\
+\- Partial receiving\
+\- Goods Receipt Notes\
+\- Quality inspections\
+\- Vendor invoices\
+\- Supplier returns\
+\- Supplier payment tracking\
+\
+Support purchase order statuses:\
+\
+\- Draft\
+\- Pending Approval\
+\- Approved\
+\- Partially Received\
+\- Fully Received\
+\- Cancelled\
+\
+Update inventory only through the proper goods receipt workflow.\
+\
+\---\
+\
+\# PART 10: ORDER MANAGEMENT SYSTEM\
+\
+Create a unified OMS.\
+\
+Import orders from all connected sales channels.\
+\
+Supported channels:\
+\
+\- Amazon\
+\- Flipkart\
+\- Shopify\
+\- WooCommerce\
+\- Meesho\
+\- eBay\
+\- Custom API\
+\
+Implement:\
+\
+\- Unified order inbox\
+\- Order import\
+\- Order deduplication\
+\- Order normalization\
+\- Order validation\
+\- Payment status\
+\- Warehouse allocation\
+\- Stock reservation\
+\- Partial fulfilment\
+\- Order prioritization\
+\- Order cancellation\
+\- Order status history\
+\- Customer information\
+\- Internal notes\
+\- Channel-specific order references\
+\
+Maintain:\
+\
+1\. Internal order status.\
+2\. External marketplace status.\
+\
+Do not assume all marketplace status names are identical.\
+\
+Order lifecycle:\
+\
+NEW\
+VALIDATED\
+ALLOCATED\
+RESERVED\
+PICKING\
+PACKED\
+DISPATCHED\
+IN_TRANSIT\
+DELIVERED\
+\
+Additional states:\
+\
+\- CANCELLED\
+\- ON_HOLD\
+\- PARTIALLY_FULFILLED\
+\- DELIVERY_FAILED\
+\- RETURN_REQUESTED\
+\- RETURNED\
+\- REFUNDED\
+\
+\---\
+\
+\# PART 11: FULFILMENT MANAGEMENT\
+\
+Implement:\
+\
+\## Picking\
+\
+\- Picking wave generation\
+\- Picking lists\
+\- Picking tasks\
+\- Warehouse location\
+\- SKU verification\
+\- Barcode scanning\
+\- Quantity confirmation\
+\- Picking completion\
+\
+\## Packing\
+\
+\- Packing stations\
+\- Product verification\
+\- Package dimensions\
+\- Package weight\
+\- Packing slips\
+\- Package labels\
+\- Package items\
+\
+\## Dispatch\
+\
+\- Courier selection\
+\- Shipping label\
+\- Tracking number\
+\- Dispatch confirmation\
+\- Delivery status\
+\- Shipment history\
+\
+Support partial shipments.\
+\
+\---\
+\
+\# PART 12: SHIPPING & 3PL\
+\
+Build an independent logistics integration framework.\
+\
+Potential shipping providers:\
+\
+\- Shiprocket\
+\- Delhivery\
+\- Blue Dart\
+\- DTDC\
+\- India Post\
+\
+Support:\
+\
+\- Courier account configuration\
+\- Serviceability checks\
+\- Shipping rate calculation\
+\- Shipment creation\
+\- Label generation\
+\- Pickup scheduling\
+\- Tracking\
+\- Cancellation\
+\- RTO\
+\- NDR management\
+\
+For 3PL:\
+\
+\- Partner management\
+\- Third-party warehouse mapping\
+\- Stock allocation\
+\- Fulfilment requests\
+\- Partner acknowledgement\
+\- Dispatch updates\
+\- Tracking synchronization\
+\- Inventory reconciliation\
+\
+Keep marketplace-managed shipping and external courier shipping workflows separate.\
+\
+\---\
+\
+\# PART 13: MARKETPLACE INTEGRATION ENGINE\
+\
+Create a reusable connector/adapter architecture.\
+\
+Every platform should have its own adapter.\
+\
+Standard connector operations:\
+\
+\- connect()\
+\- disconnect()\
+\- validateConnection()\
+\- fetchProducts()\
+\- fetchOrders()\
+\- updateInventory()\
+\- acknowledgeOrder()\
+\- createFulfilment()\
+\- updateTracking()\
+\- fetchReturns()\
+\
+Only implement operations supported by the respective platform.\
+\
+\## Amazon\
+\
+Use Selling Partner API.\
+\
+Support applicable:\
+\- Orders\
+\- Listings\
+\- Inventory\
+\- Fulfilment\
+\- Reports\
+\- Returns\
+\
+\## Flipkart\
+\
+Use authorized Seller API.\
+\
+Support applicable:\
+\- Listings\
+\- Orders\
+\- Inventory\
+\- Shipping\
+\- Returns\
+\
+\## Shopify\
+\
+Use Admin GraphQL API and webhooks.\
+\
+Support:\
+\- Products\
+\- Variants\
+\- Inventory\
+\- Orders\
+\- Fulfilment\
+\- Returns\
+\
+\## WooCommerce\
+\
+Use REST API v3 and webhooks.\
+\
+Support:\
+\- Products\
+\- Orders\
+\- Stock\
+\- Customers\
+\- Fulfilment\
+\
+\## eBay\
+\
+Use Sell APIs and notification APIs.\
+\
+Support:\
+\- Inventory\
+\- Orders\
+\- Shipping\
+\- Returns\
+\
+\## Meesho\
+\
+Implement only through authorized partner/API access where available.\
+\
+Provide CSV import/export fallback if direct access is unavailable.\
+\
+\## Custom API\
+\
+Provide:\
+\- API keys\
+\- OAuth configuration\
+\- REST API endpoints\
+\- Webhook registration\
+\- Custom field mapping\
+\- Authentication settings\
+\- API documentation\
+\
+\## Synchronization Engine\
+\
+Use:\
+\
+\- Webhooks\
+\- Redis\
+\- BullMQ\
+\- Background workers\
+\- Scheduled polling\
+\- Retry mechanisms\
+\- Idempotency\
+\- Dead-letter handling\
+\- Reconciliation\
+\
+Never rely only on synchronous API calls.\
+\
+Implement transactional outbox processing for reliable event delivery.\
+\
+\---\
+\
+\# PART 14: IMPORT & EXPORT MANAGEMENT\
+\
+This is a mandatory platform-wide feature.\
+\
+Create a centralized Data Management Center.\
+\
+Sidebar:\
+\
+DATA MANAGEMENT\
+\- Import Data\
+\- Export Data\
+\- Import History\
+\- Export History\
+\- Templates\
+\- Failed Imports\
+\
+\## Supported formats\
+\
+IMPORT:\
+\- CSV\
+\- XLSX\
+\- JSON\
+\
+EXPORT:\
+\- CSV\
+\- XLSX\
+\- JSON\
+\- PDF where appropriate\
+\
+\## Modules supporting Import & Export\
+\
+\- Products\
+\- Categories\
+\- Brands\
+\- Product Variants\
+\- Product Bundles\
+\- Suppliers\
+\- Customers\
+\- Organizations\
+\- Warehouses\
+\- Warehouse Zones\
+\- Racks\
+\- Shelves\
+\- Bin Locations\
+\- Opening Stock\
+\- Inventory Balances through controlled workflows\
+\- Stock Adjustments\
+\- Stock Transfers\
+\- Stock Counts\
+\- Batches and Expiry\
+\- Purchase Orders\
+\- Purchase Order Items\
+\- Goods Receipt Notes\
+\- Sales Orders\
+\- Sales Order Items\
+\- Channel SKU Mappings\
+\- Returns\
+\- Shipments\
+\- Expenses\
+\- Marketplace Settlements\
+\- Users through restricted administrative workflows\
+\- Reports and Analytics\
+\
+\## Import Features\
+\
+1\. Download module-specific templates.\
+2\. Drag-and-drop upload.\
+3\. File validation.\
+4\. Automatic column detection.\
+5\. Manual column mapping.\
+6\. Required field validation.\
+7\. Data type validation.\
+8\. Foreign key validation.\
+9\. Duplicate detection.\
+10\. Warehouse and tenant validation.\
+11\. Preview before importing.\
+12\. Valid and invalid row counts.\
+13\. Row-specific error messages.\
+14\. Failed row downloads.\
+15\. Partial imports where safe.\
+16\. Background processing.\
+17\. Import progress tracking.\
+18\. Import completion notification.\
+19\. Import history.\
+20\. Controlled rollback for eligible operations.\
+\
+\## Export Features\
+\
+1\. Export all records.\
+2\. Export selected records.\
+3\. Export filtered records.\
+4\. Date-range filtering.\
+5\. Warehouse filtering.\
+6\. Channel filtering.\
+7\. Column selection.\
+8\. CSV/XLSX/JSON export.\
+9\. PDF exports where suitable.\
+10\. Background export processing.\
+11\. Secure download links.\
+12\. Export history.\
+13\. Scheduled exports.\
+14\. Automatic file expiration.\
+\
+\## Import Workflow\
+\
+Upload\
+→ Validate File\
+→ Detect Columns\
+→ Map Columns\
+→ Validate Records\
+→ Detect Duplicates\
+→ Preview\
+→ User Confirmation\
+→ Background Processing\
+→ Database Transactions\
+→ Import Summary\
+→ Audit Log\
+\
+\## Export Workflow\
+\
+Select Module\
+→ Apply Filters\
+→ Select Columns\
+→ Select Format\
+→ Create Export Job\
+→ Background Processing\
+→ Generate File\
+→ Secure Download\
+→ Export History\
+\
+\## Technical Requirements\
+\
+Use:\
+\- ExcelJS\
+\- CSV parser\
+\- Zod\
+\- BullMQ\
+\- Redis\
+\- S3-compatible storage\
+\
+Use chunked processing and streaming for large files.\
+\
+Never load unnecessarily large spreadsheets into memory.\
+\
+\## Database Tables\
+\
+Create:\
+\
+\- import_jobs\
+\- import_job_files\
+\- import_column_mappings\
+\- import_job_rows\
+\- import_errors\
+\- export_jobs\
+\- export_job_files\
+\- export_templates\
+\- data_operation_logs\
+\
+All tenant-owned records must include tenant_id.\
+\
+Never allow generic imports to arbitrarily overwrite completed stock, financial or transactional records.\
+\
+\---\
+\
+\# PART 15: RETURNS & FINANCE\
+\
+Implement:\
+\
+\## Returns\
+\
+\- Return requests\
+\- RMA\
+\- Return pickup\
+\- Return inspection\
+\- Return reasons\
+\- Product condition\
+\- Restock\
+\- Damaged disposition\
+\- Refund processing\
+\- Return-to-origin\
+\
+\## Finance\
+\
+\- Marketplace settlements\
+\- Payment reconciliation\
+\- Refunds\
+\- Supplier payments\
+\- Expenses\
+\- Expense categories\
+\- Shipping expenses\
+\- Warehouse operational costs\
+\- Channel profitability\
+\- Product profitability\
+\
+Support imports of marketplace settlement reports.\
+\
+Do not treat imported settlement information as verified bank transactions without reconciliation.\
+\
+\---\
+\
+\# PART 16: DASHBOARD & ANALYTICS\
+\
+Create a premium executive dashboard inspired by the attached Apple UI reference.\
+\
+\## KPI Cards\
+\
+\- Total Orders\
+\- Total Revenue\
+\- Available Inventory\
+\- Reserved Inventory\
+\- Pending Shipments\
+\- Low Stock Products\
+\- Return Orders\
+\- Warehouse Utilization\
+\
+\## Charts\
+\
+1\. Sales Overview\
+2\. Order Performance\
+3\. Channel Performance\
+4\. Inventory Distribution\
+5\. Warehouse Performance\
+6\. Stock Movement\
+7\. Purchase Analysis\
+8\. Returns Analysis\
+9\. Expense Analysis\
+10\. Profitability\
+\
+\## Additional Widgets\
+\
+\- Recent Orders\
+\- Recent Activities\
+\- Pending Picking Tasks\
+\- Dispatch Queue\
+\- Low Stock Alerts\
+\- Expiring Products\
+\- Integration Health\
+\- Failed Synchronization Jobs\
+\
+Implement filters for:\
+\
+\- Date range\
+\- Warehouse\
+\- Sales channel\
+\- Product category\
+\
+Use Recharts.\
+\
+All charts must use real API data where available.\
+\
+Clearly identify sample data used during development.\
+\
+Do not present mock figures as real business statistics.\
+\
+\---\
+\
+\# PART 17: MOBILE WAREHOUSE INTERFACE\
+\
+Create a dedicated mobile-friendly PWA experience.\
+\
+Optimize for:\
+\
+\- Mobile phones\
+\- Tablets\
+\- Warehouse handheld devices\
+\
+Features:\
+\
+\- Barcode scanning\
+\- Receive stock\
+\- Putaway\
+\- Picking\
+\- Packing\
+\- Stock transfers\
+\- Physical stock counting\
+\- Dispatch confirmation\
+\- Task notifications\
+\
+Support compatible USB/Bluetooth keyboard-wedge barcode scanners.\
+\
+Keep warehouse operations simple and fast.\
+\
+Minimize the number of clicks required for common warehouse tasks.\
+\
+\---\
+\
+\# PART 18: DATABASE ARCHITECTURE\
+\
+Use PostgreSQL as the primary database.\
+\
+Organize the database into these domains.\
+\
+\## SaaS Tables\
+\
+\- tenants\
+\- tenant_settings\
+\- plans\
+\- plan_features\
+\- subscriptions\
+\- subscription_invoices\
+\- usage_records\
+\- tenant_domains\
+\- platform_users\
+\- tenant_users\
+\- audit_logs\
+\
+\## Organization Tables\
+\
+\- organizations\
+\- branches\
+\- organization_settings\
+\
+\## Warehouse Tables\
+\
+\- warehouses\
+\- warehouse_zones\
+\- warehouse_racks\
+\- warehouse_bins\
+\- warehouse_users\
+\- fulfilment_locations\
+\
+\## Product Tables\
+\
+\- products\
+\- product_variants\
+\- product_categories\
+\- product_brands\
+\- product_units\
+\- product_barcodes\
+\- product_batches\
+\- product_bundles\
+\- product_bundle_items\
+\- product_images\
+\- product_tax_rates\
+\
+\## Inventory Tables\
+\
+\- inventory_balances\
+\- inventory_ledger\
+\- inventory_reservations\
+\- stock_transfers\
+\- stock_transfer_items\
+\- stock_adjustments\
+\- stock_adjustment_items\
+\- stock_counts\
+\- stock_count_items\
+\- stock_allocations\
+\- inventory_snapshots\
+\
+\## Channel Tables\
+\
+\- sales_channels\
+\- channel_connections\
+\- channel_accounts\
+\- channel_locations\
+\- channel_product_mappings\
+\- channel_inventory_mappings\
+\- channel_order_mappings\
+\- channel_webhooks\
+\- integration_sync_jobs\
+\- integration_sync_logs\
+\- integration_errors\
+\- integration_rate_limits\
+\
+\## OMS Tables\
+\
+\- sales_orders\
+\- sales_order_items\
+\- order_addresses\
+\- order_payments\
+\- order_status_history\
+\- order_allocations\
+\- order_cancellations\
+\- order_tags\
+\- order_notes\
+\
+\## Procurement Tables\
+\
+\- suppliers\
+\- supplier_contacts\
+\- purchase_requisitions\
+\- purchase_orders\
+\- purchase_order_items\
+\- goods_receipts\
+\- goods_receipt_items\
+\- quality_inspections\
+\- supplier_returns\
+\- supplier_return_items\
+\- vendor_invoices\
+\- supplier_payments\
+\
+\## Fulfilment Tables\
+\
+\- fulfilment_orders\
+\- picking_waves\
+\- picking_tasks\
+\- picking_task_items\
+\- packing_sessions\
+\- packages\
+\- package_items\
+\- shipments\
+\- shipment_tracking_events\
+\- shipping_labels\
+\- courier_providers\
+\- courier_accounts\
+\- third_party_logistics\
+\- third_party_warehouses\
+\- third_party_inventory\
+\- third_party_fulfilment_requests\
+\
+\## Returns and Finance Tables\
+\
+\- return_requests\
+\- return_items\
+\- return_inspections\
+\- return_dispositions\
+\- refunds\
+\- marketplace_settlements\
+\- settlement_transactions\
+\- expenses\
+\- expense_categories\
+\- warehouse_operational_costs\
+\
+\## Data Management Tables\
+\
+\- import_jobs\
+\- import_job_files\
+\- import_column_mappings\
+\- import_job_rows\
+\- import_errors\
+\- export_jobs\
+\- export_job_files\
+\- export_templates\
+\- data_operation_logs\
+\
+\## Additional Technical Tables\
+\
+\- api_keys\
+\- webhook_events\
+\- outbox_events\
+\- idempotency_keys\
+\- background_job_logs\
+\- notifications\
+\- system_settings\
+\
+IMPORTANT DATABASE RULES:\
+\
+1\. Every tenant-owned business table must include tenant_id.\
+2\. Enforce tenant isolation through RLS and application authorization.\
+3\. Use composite foreign keys where appropriate.\
+4\. Maintain unique constraints on tenant-specific SKU and order identifiers.\
+5\. Store money using fixed-precision decimal types.\
+6\. Store external marketplace IDs separately.\
+7\. Encrypt external credentials.\
+8\. Maintain stock movement history.\
+9\. Use transactions for inventory reservations.\
+10\. Never delete completed ledger transactions.\
+11\. Use appropriate indexes.\
+12\. Use migrations for all schema changes.\
+\
+Create a complete DBML diagram and database relationship documentation.\
+\
+\---\
+\
+\# PART 19: BACKEND API ARCHITECTURE\
+\
+Use REST APIs with versioning.\
+\
+Base path:\
+\
+/api/v1\
+\
+Create module-based endpoints:\
+\
+/auth\
+/tenants\
+/subscriptions\
+/organizations\
+/users\
+/roles\
+/products\
+/categories\
+/warehouses\
+/zones\
+/racks\
+/bins\
+/inventory\
+/stock-ledger\
+/reservations\
+/transfers\
+/adjustments\
+/suppliers\
+/purchase-orders\
+/goods-receipts\
+/orders\
+/allocations\
+/fulfilment\
+/picking\
+/packing\
+/shipments\
+/channels\
+/integrations\
+/channel-mappings\
+/sync-jobs\
+/webhooks\
+/third-party-logistics\
+/returns\
+/refunds\
+/expenses\
+/settlements\
+/reports\
+/notifications\
+/audit-logs\
+/data-import\
+/data-export\
+\
+Use:\
+\
+\- Central API client\
+\- Request validation\
+\- Authentication middleware\
+\- Tenant middleware\
+\- Permission middleware\
+\- Rate limiting\
+\- Central error handling\
+\- Structured logging\
+\- API documentation\
+\
+Create Swagger/OpenAPI documentation.\
+\
+Do not expose internal database structure unnecessarily through APIs.\
+\
+\---\
+\
+\# PART 20: BACKEND PROJECT STRUCTURE\
+\
+Use a modular backend architecture.\
+\
+backend/\
+&#x20; src/\
+&#x20;   config/\
+&#x20;   database/\
+&#x20;   middleware/\
+&#x20;   modules/\
+&#x20;     auth/\
+&#x20;     tenants/\
+&#x20;     subscriptions/\
+&#x20;     organizations/\
+&#x20;     users/\
+&#x20;     products/\
+&#x20;     warehouses/\
+&#x20;     inventory/\
+&#x20;     procurement/\
+&#x20;     orders/\
+&#x20;     fulfilment/\
+&#x20;     shipping/\
+&#x20;     logistics/\
+&#x20;     integrations/\
+&#x20;     returns/\
+&#x20;     finance/\
+&#x20;     imports/\
+&#x20;     exports/\
+&#x20;     reports/\
+&#x20;     notifications/\
+&#x20;   integrations/\
+&#x20;     core/\
+&#x20;     amazon/\
+&#x20;     flipkart/\
+&#x20;     shopify/\
+&#x20;     woocommerce/\
+&#x20;     ebay/\
+&#x20;     meesho/\
+&#x20;     custom-api/\
+&#x20;     shipping/\
+&#x20;   queues/\
+&#x20;   workers/\
+&#x20;   events/\
+&#x20;   services/\
+&#x20;   utils/\
+&#x20;   app.ts\
+\
+Each module should contain:\
+\
+\- Routes\
+\- Controllers\
+\- Services\
+\- Repositories\
+\- Schemas\
+\- Types\
+\- Tests\
+\
+Keep business logic in services, not controllers.\
+\
+\---\
+\
+\# PART 21: FRONTEND PROJECT STRUCTURE\
+\
+frontend/\
+&#x20; src/\
+&#x20;   app/\
+&#x20;     (auth)/\
+&#x20;     (dashboard)/\
+&#x20;       dashboard/\
+&#x20;       inventory/\
+&#x20;       products/\
+&#x20;       warehouses/\
+&#x20;       orders/\
+&#x20;       procurement/\
+&#x20;       fulfilment/\
+&#x20;       integrations/\
+&#x20;       logistics/\
+&#x20;       returns/\
+&#x20;       finance/\
+&#x20;       data-management/\
+&#x20;       reports/\
+&#x20;       settings/\
+\
+&#x20;   components/\
+&#x20;     ui/\
+&#x20;     layout/\
+&#x20;     tables/\
+&#x20;     forms/\
+&#x20;     charts/\
+&#x20;     dashboard/\
+&#x20;     warehouse/\
+&#x20;     orders/\
+&#x20;     inventory/\
+&#x20;     integrations/\
+\
+&#x20;   features/\
+&#x20;     auth/\
+&#x20;     tenants/\
+&#x20;     products/\
+&#x20;     warehouses/\
+&#x20;     inventory/\
+&#x20;     orders/\
+&#x20;     procurement/\
+&#x20;     fulfilment/\
+&#x20;     integrations/\
+&#x20;     imports/\
+&#x20;     exports/\
+&#x20;     reports/\
+\
+&#x20;   hooks/\
+&#x20;   lib/\
+&#x20;   services/\
+&#x20;   stores/\
+&#x20;   schemas/\
+&#x20;   types/\
+&#x20;   constants/\
+\
+Use reusable components and feature-level organization.\
+\
+Avoid duplicating business logic across pages.\
+\
+\---\
+\
+\# PART 22: SECURITY REQUIREMENTS\
+\
+Implement:\
+\
+\- Tenant isolation\
+\- Role-based access control\
+\- Module-level permissions\
+\- Action-level permissions\
+\- Secure authentication\
+\- Refresh token rotation\
+\- HTTPS\
+\- API rate limiting\
+\- Secure credential storage\
+\- Webhook signature validation\
+\- Audit logging\
+\- Input validation\
+\- SQL injection protection\
+\- XSS protection\
+\- CSRF protection where applicable\
+\- Secure file uploads\
+\- Expiring download URLs\
+\- Database backups\
+\- Disaster recovery\
+\
+Do not store marketplace passwords.\
+\
+Never expose access tokens or API secrets in frontend responses.\
+\
+Maintain secure tenant-aware file access.\
+\
+\---\
+\
+\# PART 23: NOTIFICATIONS\
+\
+Implement a reusable notification system.\
+\
+Notification channels:\
+\
+\- In-app\
+\- Email\
+\- WhatsApp where authorized\
+\- SMS where configured\
+\
+Events:\
+\
+\- New order\
+\- Low stock\
+\- Expiring inventory\
+\- Purchase receipt\
+\- Dispatch\
+\- Delivery\
+\- Return request\
+\- Integration failure\
+\- Import completion\
+\- Export completion\
+\- Subscription renewal\
+\
+Allow tenant-specific notification preferences.\
+\
+\---\
+\
+\# PART 24: INFRASTRUCTURE & DEPLOYMENT\
+\
+Recommended infrastructure:\
+\
+\- Cloudflare for DNS, CDN and WAF\
+\- AWS ECS Fargate or EC2 for application hosting\
+\- AWS RDS PostgreSQL\
+\- AWS ElastiCache Redis\
+\- AWS S3\
+\- Docker\
+\- GitHub Actions\
+\- Sentry\
+\- CloudWatch\
+\
+Separate:\
+\
+\- Development\
+\- Staging\
+\- Production\
+\
+Implement:\
+\
+\- Environment variables\
+\- Database migrations\
+\- Automated backups\
+\- Health checks\
+\- Worker monitoring\
+\- Queue monitoring\
+\- Error tracking\
+\- Deployment rollback\
+\- Database recovery testing\
+\
+Use managed services where practical.\
+\
+\---\
+\
+\# PART 25: DEVELOPMENT ROADMAP\
+\
+Develop in the following sequence.\
+\
+PHASE 1: SaaS Foundation\
+\- Authentication\
+\- Tenants\
+\- Organizations\
+\- Users\
+\- Permissions\
+\- Subscriptions\
+\- Database foundation\
+\
+PHASE 2: Products and Warehouses\
+\- Product catalog\
+\- Categories\
+\- Variants\
+\- Suppliers\
+\- Warehouses\
+\- Zones\
+\- Racks\
+\- Bins\
+\
+PHASE 3: Inventory Engine\
+\- Stock ledger\
+\- Stock reservations\
+\- Stock adjustments\
+\- Stock transfers\
+\- Stock counting\
+\- Batch and expiry\
+\
+PHASE 4: Procurement\
+\- Purchase requisitions\
+\- Purchase orders\
+\- GRN\
+\- Quality inspection\
+\- Supplier returns\
+\
+PHASE 5: OMS\
+\- Unified orders\
+\- Order normalization\
+\- Order validation\
+\- Warehouse allocation\
+\- Reservations\
+\- Order lifecycle\
+\
+PHASE 6: Fulfilment\
+\- Picking\
+\- Packing\
+\- Shipping\
+\- Dispatch\
+\- Tracking\
+\- Returns\
+\
+PHASE 7: Marketplace Integrations\
+\- Shopify\
+\- WooCommerce\
+\- Amazon\
+\- Flipkart\
+\- Custom API\
+\- eBay\
+\- Meesho subject to approved access\
+\
+PHASE 8: Logistics and 3PL\
+\- Courier integrations\
+\- Third-party warehouses\
+\- Fulfilment requests\
+\- Tracking\
+\- Reconciliation\
+\
+PHASE 9: Import & Export\
+\- Centralized import engine\
+\- Centralized export engine\
+\- Templates\
+\- Validation\
+\- Background processing\
+\- Error reports\
+\
+PHASE 10: Analytics\
+\- Dashboard\
+\- Sales reports\
+\- Inventory analytics\
+\- Warehouse analytics\
+\- Expenses\
+\- Profitability\
+\
+PHASE 11: Testing and Production\
+\- Security testing\
+\- Tenant isolation testing\
+\- Inventory concurrency testing\
+\- Marketplace integration testing\
+\- Import/export testing\
+\- Performance testing\
+\- Deployment\
+\
+Estimated initial implementation planning horizon: approximately 22 weeks for a capable team, subject to integration approvals, scope and testing results.\
+\
+\---\
+\
+\# PART 26: TESTING & ACCEPTANCE CRITERIA\
+\
+The application must pass the following scenarios.\
+\
+1\. Two tenants cannot access each other's data.\
+2\. One tenant can create multiple warehouses.\
+3\. One product can exist in multiple warehouses.\
+4\. Multiple marketplaces can connect to one tenant.\
+5\. The same external order cannot be imported twice.\
+6\. Concurrent orders cannot oversell available stock.\
+7\. Cancelled orders release reservations correctly.\
+8\. Partial shipments deduct only dispatched quantities.\
+9\. Stock transfers maintain correct in-transit balances.\
+10\. 3PL fulfilment updates the correct inventory records.\
+11\. Failed marketplace requests are retried safely.\
+12\. Duplicate webhooks do not duplicate transactions.\
+13\. Import validation identifies invalid records.\
+14\. Export operations respect tenant permissions.\
+15\. Large imports process through background workers.\
+16\. Failed imports provide downloadable error reports.\
+17\. Stock ledger remains auditable.\
+18\. Subscription limits are enforced.\
+19\. Role permissions are enforced.\
+20\. Application builds successfully.\
+\
+\---\
+\
+\# PART 27: STRICT IMPLEMENTATION INSTRUCTIONS FOR ANTIGRAVITY\
+\
+This section is extremely important.\
+\
+Do not stop after generating a project plan.\
+\
+Do not stop after generating a dashboard mockup.\
+\
+Do not create only frontend screens without functionality.\
+\
+Follow this process:\
+\
+STEP 1: PROJECT INSPECTION\
+\
+Inspect the existing repository.\
+\
+Identify:\
+\- Frontend framework\
+\- Backend framework\
+\- Existing components\
+\- Database\
+\- Authentication\
+\- API routes\
+\- Existing features\
+\- Existing design system\
+\- Environment configuration\
+\
+STEP 2: PROJECT AUDIT\
+\
+Prepare a concise report of existing functionality and missing functionality.\
+\
+Do not delete existing working features.\
+\
+STEP 3: ARCHITECTURE\
+\
+Establish:\
+\- Frontend structure\
+\- Backend structure\
+\- Database architecture\
+\- Tenant isolation\
+\- Integration architecture\
+\- Shared component library\
+\
+STEP 4: DESIGN SYSTEM\
+\
+Implement the Apple-inspired design system using the attached screenshot.\
+\
+Build the global layout and reusable UI components.\
+\
+STEP 5: DATABASE\
+\
+Create migrations, relationships, indexes, constraints and DBML documentation.\
+\
+STEP 6: BACKEND\
+\
+Implement modules, services, APIs, authentication, authorization and background workers.\
+\
+STEP 7: FRONTEND\
+\
+Implement the dashboard and all module pages.\
+\
+STEP 8: INTEGRATIONS\
+\
+Implement reusable marketplace connectors and synchronization services.\
+\
+STEP 9: IMPORT & EXPORT\
+\
+Implement the centralized data management engine.\
+\
+STEP 10: TESTING\
+\
+Run:\
+\- TypeScript checks\
+\- Linting\
+\- Unit tests\
+\- Integration tests\
+\- E2E tests\
+\- Production build\
+\
+Fix all errors introduced by the implementation.\
+\
+STEP 11: DOCUMENTATION\
+\
+Generate:\
+\
+\- README\
+\- Installation instructions\
+\- Environment variables documentation\
+\- Database schema documentation\
+\- API documentation\
+\- Integration setup guide\
+\- Deployment guide\
+\- Module completion report\
+\
+\---\
+\
+\# PART 28: DEVELOPMENT RULES\
+\
+1\. Do not delete working functionality.\
+2\. Do not replace existing backend logic without justification.\
+3\. Do not duplicate modules.\
+4\. Do not put all logic into one file.\
+5\. Do not use unnecessary dependencies.\
+6\. Avoid unnecessary use of any in TypeScript.\
+7\. Never ignore TypeScript errors.\
+8\. Never expose credentials.\
+9\. Never bypass tenant isolation.\
+10\. Never fake successful integrations.\
+11\. Do not use mock data as production data.\
+12\. Clearly mark incomplete integrations.\
+13\. Do not create non-functional buttons.\
+14\. Do not leave important workflows as static placeholders.\
+15\. Do not silently skip failed records.\
+16\. Do not bypass stock transaction rules.\
+17\. Use database migrations for schema changes.\
+18\. Preserve existing API contracts where possible.\
+19\. Keep the interface responsive.\
+20\. Maintain accessibility.\
+\
+When a feature cannot be completed because API credentials, marketplace approval or external service access are unavailable, implement the integration framework and configuration UI, document the missing dependency and provide a testable mock adapter strictly for development.\
+\
+Do not claim production connectivity until it has been verified.\
+\
+\---\
+\
+\# PART 29: FINAL DELIVERY REQUIREMENTS\
+\
+The final application must provide:\
+\
+1\. Complete multi-tenant SaaS foundation.\
+2\. Premium Apple-inspired frontend.\
+3\. Complete WMS functionality.\
+4\. Complete OMS functionality.\
+5\. Centralized inventory management.\
+6\. Multiple warehouse support.\
+7\. Multiple marketplace integrations.\
+8\. Hybrid own and third-party fulfilment.\
+9\. Procurement management.\
+10\. Shipping and logistics.\
+11\. Returns and finance.\
+12\. Import & Export Management Center.\
+13\. Analytics and reports.\
+14\. User and permission management.\
+15\. Subscription management.\
+16\. Mobile warehouse experience.\
+17\. API documentation.\
+18\. Database documentation.\
+19\. Testing and deployment documentation.\
+\
+At the end, provide a clear implementation report:\
+\
+\- Files created\
+\- Files modified\
+\- Modules completed\
+\- Modules partially completed\
+\- Database tables created\
+\- API endpoints implemented\
+\- Marketplace integrations verified\
+\- Import/export functionality implemented\
+\- Dependencies installed\
+\- Test results\
+\- Build results\
+\- Known limitations\
+\- Remaining tasks\
+\
+Do not mark a module as complete simply because its frontend page exists. A module is complete only when its relevant business workflow, validation, API and database behavior have been implemented and tested.\
+\
+\# FINAL PRODUCT VISION\
+\
+Build a premium, modern, scalable, multi-tenant WMS + OMS SaaS platform.\
+\
+The application should combine:\
+\
+APPLE-INSPIRED ENTERPRISE UI\
++\
+POWERFUL WAREHOUSE MANAGEMENT\
++\
+CENTRALIZED INVENTORY ENGINE\
++\
+MULTI-CHANNEL ORDER MANAGEMENT\
++\
+AUTOMATED MARKETPLACE SYNCHRONIZATION\
++\
+HYBRID FULFILMENT\
++\
+COMPLETE IMPORT & EXPORT\
++\
+BUSINESS ANALYTICS\
+\
+The result must be a commercial-quality SaaS product that can support multiple businesses, multiple warehouses, multiple sales channels and growing operational workloads.\
+\
+Begin by inspecting the existing codebase and then execute the development systematically.\
+\
+Do not stop at planning. Implement, test, validate and document the actual application.\
+\
+\*\*END OF MASTER DEVELOPMENT SPECIFICATION.\*\*\
+
+## How to give this to Antigravity
+
+1. Open your WMS + OMS project.
+2. Attach the Apple Design Resources screenshot from this conversation.
+3. Paste the complete master prompt.
+4. Allow it to inspect and modify the project.
+5. Let it work through the phases and review the implementation report.

@@ -1,0 +1,6 @@
+{
+  "name": "Meridian WMS",
+  "description": "Multi-tenant Warehouse, Order, Procurement, and Inventory Management SaaS platform engineered with an Apple Design Resources UI system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
